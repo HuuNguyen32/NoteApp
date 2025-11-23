@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">MyNoteApp</string>
+    <string name="add_note_title">Add Note</string>
+    <string name="update_note_title">Update Note</string>
+    <string name="content">Content</string>
+    <string name="title">Title</string>
+    <string name="time">time</string>
+    <string name="delete">Xóa</string>
+</resources>
