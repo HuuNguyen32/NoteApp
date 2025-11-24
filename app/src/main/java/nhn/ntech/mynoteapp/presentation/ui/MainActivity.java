@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,7 +59,10 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.onIte
     }
 
     private void setSwipeToDelete() {
-        ItemTouchHelper.SimpleCallback simpleCallback = new RecyclerViewItemTouchHelper(0, ItemTouchHelper.LEFT, this);
+        ItemTouchHelper.SimpleCallback simpleCallback = new RecyclerViewItemTouchHelper(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN,
+                ItemTouchHelper.LEFT,
+                this);
         new ItemTouchHelper(simpleCallback).attachToRecyclerView(recyclerViewNote);
     }
 
@@ -102,11 +106,21 @@ public class MainActivity extends AppCompatActivity implements NoteAdapter.onIte
     }
 
     @Override
+    public void onMove(RecyclerView.ViewHolder from, RecyclerView.ViewHolder to) {
+        int fromPosition = from.getBindingAdapterPosition();
+        int toPosition = to.getBindingAdapterPosition();
+        if (fromPosition != RecyclerView.NO_POSITION && toPosition != RecyclerView.NO_POSITION){
+            Collections.swap(notes, fromPosition, toPosition);
+            noteAdapter.notifyItemMoved(fromPosition, toPosition);
+        }
+    }
+
+    @Override
     public void onSwipe(RecyclerView.ViewHolder viewHolder) {
         if (viewHolder instanceof NoteAdapter.ViewHolder){
-            String noteTitle = notes.get(viewHolder.getAdapterPosition()).getTitle();
-            Note note = notes.get(viewHolder.getAdapterPosition());
-            int indexDelete = viewHolder.getAdapterPosition();
+            String noteTitle = notes.get(viewHolder.getBindingAdapterPosition()).getTitle();
+            Note note = notes.get(viewHolder.getBindingAdapterPosition());
+            int indexDelete = viewHolder.getBindingAdapterPosition();
 
             noteAdapter.removeItem(indexDelete);
             noteViewModel.delete(NoteMapper.toEntity(note));

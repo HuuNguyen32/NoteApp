@@ -8,6 +8,9 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.Collections;
+import java.util.Objects;
+
 import nhn.ntech.mynoteapp.presentation.adapter.NoteAdapter;
 
 public class RecyclerViewItemTouchHelper extends ItemTouchHelper.SimpleCallback {
@@ -18,7 +21,12 @@ public class RecyclerViewItemTouchHelper extends ItemTouchHelper.SimpleCallback 
     }
 
     @Override
-    public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
+    public boolean onMove(@NonNull RecyclerView recyclerView,
+                          @NonNull RecyclerView.ViewHolder viewHolder,
+                          @NonNull RecyclerView.ViewHolder target) {
+        if (listener != null){
+            listener.onMove(viewHolder, target);
+        }
         return true;
     }
 
@@ -45,8 +53,13 @@ public class RecyclerViewItemTouchHelper extends ItemTouchHelper.SimpleCallback 
 
     @Override
     public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
-        View foregroundView = ((NoteAdapter.ViewHolder)viewHolder).constraintForeground;
-        getDefaultUIUtil().onDraw(c, recyclerView, foregroundView, dX, dY, actionState, isCurrentlyActive);
+        if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE){
+            View foregroundView = ((NoteAdapter.ViewHolder)viewHolder).constraintForeground;
+            getDefaultUIUtil().onDraw(c, recyclerView, foregroundView, dX, dY, actionState, isCurrentlyActive);
+        } else if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+            View foregroundView = viewHolder.itemView;
+            getDefaultUIUtil().onDraw(c, recyclerView, foregroundView, dX, dY, actionState, isCurrentlyActive);
+        }
     }
 
     @Override
